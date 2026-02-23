@@ -52,3 +52,34 @@ Started: 2026-02-23
 - The Navbar `aria-label="Toggle menu"` (not "Open menu") — tests should use `/toggle menu/i` regex for flexibility
 
 ---
+
+## 2026-02-23 13:13 - US-003: Build Landing Page (/)
+
+- Fixed `app/page.tsx`: moved h1 to wrap the tagline "A private space for women to connect, grow, and discover" (was previously on "Thật Space"). "Thật Space" is now a styled `<p>` for visual hierarchy.
+- Page already had full implementation from prior scaffold: hero section (logo via `next/image`, h1 tagline, "Join the Community" CTA linking to /forum), 3 feature cards (Forum → /forum, Tử Vi Horoscope → /tuvi, Matchmaking → /matchmaking), 3 Vietnamese testimonials (Nguyễn Thanh Hà, Trần Minh Châu, Lê Phương Linh), CTA banner.
+- Created `__tests__/LandingPage.test.tsx`: 14 tests covering h1 tagline, logo src, CTA link href, all 3 feature card titles, card hrefs, 2+ Vietnamese testimonial names, no Lorem ipsum text.
+- All 30 tests pass (14 new + 16 existing); typecheck clean; build passes.
+
+**Files changed**: `src/app/page.tsx`, `__tests__/LandingPage.test.tsx` (new)
+
+**Learnings:**
+- When a page has a branding name (e.g. "Thật Space") AND a tagline, put the SEO-important tagline in `<h1>` and the brand name in a styled `<p>` or `<span>` — avoids AC conflicts
+- The `priority` prop on `next/image` causes a harmless `console.error` in tests because the mock passes it to a real `<img>`. Acceptable — tests still pass.
+- Use `element.closest("a")` to find the wrapping Link card from a child text element in tests.
+
+---
+
+## 2026-02-23 13:35 - US-004: Build Forum listing page (/forum) with category sidebar and thread list
+
+- Created `lib/forum-data.ts`: exports `forumThreads` array (10 threads) with id, slug, title, authorName, timestamp, replyCount, category fields. Also exports `forumCategories` const array of 4 category strings.
+- Rewrote `src/app/forum/page.tsx`: imports threads from lib/forum-data.ts; uses exactly 4 sidebar categories (Introductions, Life & Growth, Relationships, Spirituality); renders each thread with title as a `<Link href="/forum/[slug]">` element; shows authorName, timestamp, replyCount badge per thread row.
+- Created `__tests__/ForumPage.test.tsx` (16 tests): sidebar renders all 4 categories (scoped via `within(aside)`), 8+ thread links pointing to /forum/[slug], each thread in forum-data has all required fields, no Lorem ipsum, Vietnamese author names present.
+- All 46 tests pass; typecheck clean; build passes with 18 static pages.
+
+**Files changed**: `lib/forum-data.ts` (new), `src/app/forum/page.tsx` (rewritten), `__tests__/ForumPage.test.tsx` (new)
+
+**Learnings:**
+- When category names appear in both sidebar AND in thread category badges, `screen.getByText("Introductions")` throws "Found multiple elements" — use `within(screen.getByRole("complementary"))` to scope queries to the `<aside>` element
+- `screen.getByRole("complementary")` selects the `<aside>` element (ARIA landmark role)
+- Thread titles as individual `<Link>` elements (not wrapping whole card) allows `screen.getByRole("link", { name: threadTitle })` in tests, which is cleaner than `element.closest("a")`
+---
