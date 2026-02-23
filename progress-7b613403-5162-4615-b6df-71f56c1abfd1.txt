@@ -161,3 +161,24 @@ Started: 2026-02-23
 - Reading cards as full `<Link>` wrappers are both accessible and easy to test via `getAllByRole("link")` filtered by href="/tuvi"
 - For match avatar colors with hex values, always use `style={{ backgroundColor: ... }}` (not dynamic Tailwind classes which get purged)
 ---
+
+## 2026-02-23 - US-009: Polish, mobile responsiveness audit, and final integration check
+
+- Updated `next.config.js`: added `images: { unoptimized: true }` to ensure logo.jpg renders correctly in static export environments where the Next.js image optimization server is unavailable.
+- Verified no `Lorem ipsum` present in any source file: `grep -r "Lorem ipsum" src/ lib/` returned clean.
+- Confirmed all nav links route to real pages (verified by build output showing all 6 routes: /, /forum, /forum/[slug], /tuvi, /matchmaking, /profile).
+- Created `__tests__/integration.test.tsx` (14 tests):
+  - **Route components**: all 5 main route components + forum/[slug] dynamic route can be imported and are functions
+  - **forum-data.ts**: exports ≥8 threads (actual: 10), each thread has required fields, forumCategories is non-empty, no Lorem ipsum
+  - **matchmaking-data.ts**: exports exactly 6 profiles, each with required fields, compatibility data, and unique ids
+- All 123 tests pass (109 pre-existing + 14 new integration tests).
+- `npx tsc --noEmit` passes with 0 errors.
+- `npm run build` exits 0, generates 18 static pages.
+
+**Files changed**: `next.config.js` (images.unoptimized added), `__tests__/integration.test.tsx` (new)
+
+**Learnings:**
+- `images: { unoptimized: true }` in next.config.js is the clean way to handle image rendering in static/demo deployments — no CDN required
+- Integration tests importing page components directly (without rendering) are fast and reliable: just `expect(typeof Component).toBe("function")` confirms the module resolves and exports a valid React component
+- All previous stories had solid test coverage — US-009 audit confirmed no regressions; 123/123 tests pass in < 2 seconds
+---
