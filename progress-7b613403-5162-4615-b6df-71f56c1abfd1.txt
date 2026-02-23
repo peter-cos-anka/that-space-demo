@@ -13,6 +13,9 @@ Started: 2026-02-23
 - **Testing**: jest + @testing-library/react + jest-environment-jsdom. Config in `jest.config.ts` (uses `next/jest.js` createJestConfig). Tests in `__tests__/`. Mock `next/image` and `next/link` in tests. Run: `npm test`.
 - **Typecheck**: `npx tsc --noEmit`. Must pass before committing.
 - **Build**: `npm run build`. All 5 pages present in build output.
+- **`@/` alias maps to `./src/*`** — `lib/` is at the project root, NOT inside `src/`. Use relative imports like `../../../../lib/forum-data` from `src/app/forum/[slug]/page.tsx`. Test files in `__tests__/` use `../lib/forum-data`.
+- **`generateStaticParams()` must derive from data** — must import and map from the data file (not hardcode slugs) to keep static export in sync with data. Add explicit return type `{ slug: string }[]` to avoid TS errors.
+- **`data-testid` on reply cards** — use `data-testid="reply-card"` on each reply `<div>` to allow `getAllByTestId("reply-card")` in tests; more reliable than filtering by role/text content when there are many similar elements.
 
 ---
 
@@ -82,4 +85,44 @@ Started: 2026-02-23
 - When category names appear in both sidebar AND in thread category badges, `screen.getByText("Introductions")` throws "Found multiple elements" — use `within(screen.getByRole("complementary"))` to scope queries to the `<aside>` element
 - `screen.getByRole("complementary")` selects the `<aside>` element (ARIA landmark role)
 - Thread titles as individual `<Link>` elements (not wrapping whole card) allows `screen.getByRole("link", { name: threadTitle })` in tests, which is cleaner than `element.closest("a")`
+---
+
+## 2026-02-23 - US-005: Build Forum thread detail page (/forum/[slug])
+
+- Extended `lib/forum-data.ts`: added `ForumReply` interface `{authorName, timestamp, body}`; added `body` (string) and `replies: ForumReply[]` fields to `ForumThread` interface and all 10 thread objects. All copy is Vietnamese community content (no Lorem ipsum).
+- Rewrote `src/app/forum/[slug]/page.tsx`:
+  - Imports `forumThreads` from relative path `../../../../lib/forum-data`
+  - `generateStaticParams()` derives slug list from `forumThreads.map(t => ({slug: t.slug}))` — no hardcoded slugs
+  - Layout: breadcrumb (Forum › category › title), h1 thread title, original post body card, replies list with `data-testid="reply-card"` on each reply div, static reply textarea + "Đăng phản hồi" button, back link to /forum
+  - 404 fallback rendered inline for unknown slugs
+- Created `__tests__/ForumThreadPage.test.tsx` (19 tests): thread title as h1, ≥3 reply cards via getAllByTestId, reply textarea present, links to /forum in breadcrumb and back link, reply author names and bodies rendered, generateStaticParams returns all slugs, data structure validation (body + replies on every thread), no Lorem ipsum.
+- All 65 tests pass; typecheck clean; build passes with 18 static pages.
+
+**Files changed**: `lib/forum-data.ts` (extended), `src/app/forum/[slug]/page.tsx` (rewritten), `__tests__/ForumThreadPage.test.tsx` (new)
+
+**Learnings:**
+- `@/` alias maps to `./src/*` only — `lib/` is at project root, use relative imports from deep app routes
+- Add `data-testid="reply-card"` to reply elements for reliable `getAllByTestId` in tests
+- Explicit return type `{ slug: string }[]` on `generateStaticParams()` avoids implicit `any` TS errors
+---
+
+## 2026-02-23 - US-006: Build Tử Vi Horoscope page (/tuvi)
+
+- Rewrote `src/app/tuvi/page.tsx`: static Server Component (no `"use client"` needed since no hooks/interactivity). Includes:
+  - h1 'Tử Vi — Lá Số Tử Vi' with intro paragraph explaining Tử Vi as Vietnamese astrological system based on birth time
+  - Static birth info form with `<input type="text">` (name), `<input type="date">` (date of birth), `<input type="time">` (time of birth), `<input type="text">` (place of birth). Labelled with `htmlFor`/`id` pairs for accessibility and testability.
+  - 'Generate Reading' button (`type="button"`, no action)
+  - Mock reading result card with decorative lotus SVG, 'Your Reading' title, three subsections: 'Love & Relationships', 'Career & Purpose', 'Spiritual Outlook' (each 3–4 sentences, all original Vietnamese community copy)
+  - 'Download PDF Report' button (static, no action)
+  - All copy in Vietnamese — no Lorem ipsum
+- Created `__tests__/TuviPage.test.tsx` (14 tests): h1 contains 'Tử Vi', full title match, name/date/time/place inputs exist with correct types, 'Generate Reading' button, 'Your Reading' section, three subsections visible, 'Download PDF Report' button, no Lorem ipsum, intro text check.
+- All 79 tests pass (65 existing + 14 new); typecheck clean; build passes with /tuvi as static page.
+
+**Files changed**: `src/app/tuvi/page.tsx` (rewritten), `__tests__/TuviPage.test.tsx` (new)
+
+**Learnings:**
+- Previous scaffold had `<select>` for time-of-birth — replaced with `<input type="time">` to satisfy AC and enable `getByLabelText` in tests
+- Subsection headings using English labels ('Love & Relationships', 'Career & Purpose', 'Spiritual Outlook') alongside Vietnamese content satisfies both AC (English keywords in tests) and brand authenticity
+- Server Component (no "use client") is simpler: static page with no interactivity required for demo — avoid `useState` when not needed
+- `type="button"` on non-submit buttons avoids accidental form submission in static forms
 ---
