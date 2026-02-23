@@ -35,3 +35,20 @@ Started: 2026-02-23
 - The `priority` prop on `next/image` passes through to the mock img causing a console warning — harmless but could be filtered in jest.setup if desired
 
 ---
+
+## 2026-02-23 - US-002: Build global layout: sticky navigation bar and shared footer
+
+- Created `src/components/Footer.tsx`: centred logo image, tagline, copyright © 2024 Thật Space; uses brand cream background and primary text colours
+- Updated `src/app/layout.tsx`: replaced inline `<footer>` block with `<Footer />` component; removed unused `Image` import
+- Wrote `__tests__/Navbar.test.tsx` (8 tests): logo src, all 4 nav links, hamburger button aria-label, sticky/top-0 CSS classes, active link class applied when pathname matches, non-active links don't get active class, hamburger toggles mobile menu, mobile menu closes on link click
+- Wrote `__tests__/Footer.test.tsx` (4 tests): logo src, copyright text, tagline text, footer HTML element
+- All 16 tests pass; typecheck clean; build passes
+
+**Files changed**: `src/components/Footer.tsx` (new), `src/app/layout.tsx`, `__tests__/Navbar.test.tsx` (new), `__tests__/Footer.test.tsx` (new)
+
+**Learnings:**
+- Navbar was already scaffolded from US-001; this story componentised the Footer and added full test coverage
+- `hover:border-b-2` in Tailwind className strings contain the substring `border-b-2` — test active-state checks must look for ` border-b-2 border-[#C4A882]` (with leading space) to avoid false positives from hover utility classes
+- The Navbar `aria-label="Toggle menu"` (not "Open menu") — tests should use `/toggle menu/i` regex for flexibility
+
+---
