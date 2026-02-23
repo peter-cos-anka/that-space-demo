@@ -1,0 +1,37 @@
+# Progress Log
+Run: 7b613403-5162-4615-b6df-71f56c1abfd1
+Task: Build Thật Space — Vietnamese women's community platform frontend demo
+Started: 2026-02-23
+
+## Codebase Patterns
+
+- **Next.js 14 App Router** — all pages in `src/app/`, all components in `src/components/`
+- **Tailwind brand colors**: use `primary` (#5C3D2E), `secondary` (#C4A882), `cream` (#F5F0E8) — all defined in `tailwind.config.ts`. Can also use inline hex values (e.g. `text-[#5C3D2E]`) for one-offs.
+- **Fonts**: `--font-playfair` (Playfair Display, headings) and `--font-inter` (Inter, body) CSS vars injected by `app/layout.tsx`. Use `font-[family-name:var(--font-playfair)]` in Tailwind classes.
+- **Server vs Client Components**: pages default to Server Components. Mark `"use client"` only when needed (hooks, event handlers). Navbar is `"use client"` due to `usePathname`/`useState`.
+- **Images**: logo at `/public/logo.jpg` → served as `/logo.jpg`. Always use `next/image` `<Image>` component.
+- **Testing**: jest + @testing-library/react + jest-environment-jsdom. Config in `jest.config.ts` (uses `next/jest.js` createJestConfig). Tests in `__tests__/`. Mock `next/image` and `next/link` in tests. Run: `npm test`.
+- **Typecheck**: `npx tsc --noEmit`. Must pass before committing.
+- **Build**: `npm run build`. All 5 pages present in build output.
+
+---
+
+## 2026-02-23 - US-001: Scaffold Next.js 14 + Tailwind CSS project with brand configuration
+
+- Fixed `app/layout.tsx`: added missing `import Image from "next/image"`, switched `Lato` → `Inter` (as per story AC), updated CSS variable references
+- Updated `tailwind.config.ts`: added `primary: '#5C3D2E'` and `secondary: '#C4A882'` to meet AC (kept existing `cream`, `brown.dark`, `brown.light`)
+- Installed testing deps: `@testing-library/react`, `@testing-library/jest-dom`, `jest`, `jest-environment-jsdom`, `@types/jest`, `ts-jest`
+- Created `jest.config.ts` using `next/jest.js` createJestConfig with jsdom environment
+- Created `jest.setup.ts` importing `@testing-library/jest-dom`
+- Added `test` script to `package.json`
+- Created `__tests__/smoke.test.tsx` with 4 tests: brand text, tagline, CTA button, feature cards
+- All 4 smoke tests pass; build passes; typecheck passes
+
+**Files changed**: `src/app/layout.tsx`, `tailwind.config.ts`, `package.json`, `jest.config.ts`, `jest.setup.ts`, `__tests__/smoke.test.tsx`
+
+**Learnings:**
+- Pre-existing repo had most of the scaffold already done but had a bug: `Image` was used in layout.tsx without being imported — caused TypeScript build failure
+- `next/jest.js` createJestConfig handles Next.js transforms but doesn't auto-mock `next/link` — need explicit jest.mock() for it
+- The `priority` prop on `next/image` passes through to the mock img causing a console warning — harmless but could be filtered in jest.setup if desired
+
+---
