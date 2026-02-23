@@ -75,12 +75,12 @@ export default function HomePage() {
           </div>
 
           <div className="space-y-4">
-            <h1 className="font-[family-name:var(--font-playfair)] text-4xl md:text-6xl font-bold text-[#5C3D2E] leading-tight">
+            <p className="font-[family-name:var(--font-playfair)] text-4xl md:text-6xl font-bold text-[#5C3D2E] leading-tight">
               Thật Space
-            </h1>
-            <p className="text-lg md:text-xl text-[#5C3D2E]/80 max-w-xl mx-auto leading-relaxed">
-              A private space for women to connect, grow, and discover
             </p>
+            <h1 className="text-lg md:text-xl text-[#5C3D2E]/80 max-w-xl mx-auto leading-relaxed font-[family-name:var(--font-playfair)]">
+              A private space for women to connect, grow, and discover
+            </h1>
             <p className="text-sm md:text-base text-[#C4A882] max-w-md mx-auto">
               Where Vietnamese wisdom meets modern sisterhood
             </p>
