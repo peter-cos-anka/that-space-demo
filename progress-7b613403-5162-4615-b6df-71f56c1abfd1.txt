@@ -126,3 +126,38 @@ Started: 2026-02-23
 - Server Component (no "use client") is simpler: static page with no interactivity required for demo — avoid `useState` when not needed
 - `type="button"` on non-submit buttons avoids accidental form submission in static forms
 ---
+
+## 2026-02-23 - US-007: Build Matchmaking page (/matchmaking) with profile cards and compatibility modal
+
+- Created `lib/matchmaking-data.ts`: exports `matchmakingProfiles` array (6 profiles) with id, name, initials, avatarColor, sign, bio, and compatibility (score, details with Love/Communication/Spirituality labels + stars, description) fields. All English category labels for testability.
+- Rewrote `src/app/matchmaking/page.tsx`: "use client" component. h1 = 'Tìm Duyên — Spiritual Matchmaking', 2-paragraph intro about Tử Vi soul-level compatibility. 6 profile cards in responsive grid (1/2/3 cols), each with colored avatar circle (initials, inline style hex color), name, star sign, 2-line bio (line-clamp-2), 'View Compatibility' button. Modal with useState showing: "[score]% Compatible" score, star ratings for Love/Communication/Spirituality (★★★★☆ style), compatibility description, 'Close' button.
+- Created `__tests__/MatchmakingPage.test.tsx` (18 tests): h1 text, exactly 6 profile cards, each card has 'View Compatibility' button, all 6 profile names rendered, modal hidden initially, clicking first card shows modal, score appears (e.g. "92% Compatible"), Love/Communication/Spirituality labels in modal, Close button present, Close button dismisses modal, each of 6 profiles opens its own score. Data tests: 6 profiles exported, all required fields, all have Love+Communication+Spirituality details, unique ids.
+
+**Files changed**: `lib/matchmaking-data.ts` (new), `src/app/matchmaking/page.tsx` (rewritten), `__tests__/MatchmakingPage.test.tsx` (new)
+
+**Learnings:**
+- Existing matchmaking page used emoji avatars and Vietnamese button text — had to rewrite for AC compliance (English labels, initials-based avatars, 'View Compatibility' text)
+- `data-testid` was not needed here — `getAllByText("View Compatibility")` and `getAllByRole("button", { name: /view compatibility/i })` both work reliably for the 6 cards
+- For colored avatar circles with hex values, `style={{ backgroundColor: profile.avatarColor }}` is cleaner than generating dynamic Tailwind classes (which are purged in production builds)
+- `fireEvent.click()` from @testing-library/react works fine for useState-based modal toggles in client components
+- The "each profile can open its own modal" test renders a new <MatchmakingPage /> per iteration to avoid stale state — use unmount() to avoid DOM leaks
+---
+
+## 2026-02-23 - US-008: Build Profile page (/profile) with readings and matches sections
+
+- Rewrote `src/app/profile/page.tsx`: fully static Server Component with:
+  - Profile header: large colored circle avatar with initials 'NT', member name ("Nguyễn Thị Lan") as h1, star sign (♓ Song Ngư), join date, 3-line bio
+  - 'My Readings' section (h2): 2 reading cards each with date, Vietnamese title (e.g. "Tháng 1 — Tử Vi Reading"), 1–2 sentence excerpt, entire card is a `<Link href="/tuvi">`
+  - 'My Matches' section (h2): 3 matched profile mini-cards with colored initials avatar, name, star sign, compatibility score, and 'View Match' `<Link href="/matchmaking">` button
+  - Match data reuses avatar color + initials + sign pattern from matchmaking data (Trần Minh Châu, Nguyễn Bảo Anh, Võ Thanh Thảo)
+- Created `__tests__/ProfilePage.test.tsx` (12 tests): h1 member name, 'My Readings' h2, exactly 2 reading titles, exactly 2 reading card links to /tuvi, 'My Matches' h2, exactly 3 'View Match' links, all 3 links to /matchmaking, 3 match names, star signs, no Lorem ipsum, sign+joinDate, reading links to /tuvi.
+- All 109 tests pass; typecheck clean; build passes with 18 static pages.
+
+**Files changed**: `src/app/profile/page.tsx` (rewritten), `__tests__/ProfilePage.test.tsx` (new)
+
+**Learnings:**
+- When reading excerpt text contains the member's star sign string (e.g. "Song Ngư"), `getByText(/Song Ngư/i)` throws "Found multiple elements" — use `getAllByText` or scope to specific DOM regions
+- Section headings should use the exact AC English labels ('My Readings', 'My Matches') for reliable test queries with `getByRole("heading", { name: ... })`
+- Reading cards as full `<Link>` wrappers are both accessible and easy to test via `getAllByRole("link")` filtered by href="/tuvi"
+- For match avatar colors with hex values, always use `style={{ backgroundColor: ... }}` (not dynamic Tailwind classes which get purged)
+---
