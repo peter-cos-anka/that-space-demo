@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Playfair_Display, Lato } from "next/font/google";
+import { Playfair_Display, Inter } from "next/font/google";
+import Image from "next/image";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 
@@ -9,10 +10,9 @@ const playfair = Playfair_Display({
   display: "swap",
 });
 
-const lato = Lato({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["300", "400", "700"],
-  variable: "--font-lato",
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -28,8 +28,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="vi" className={`${playfair.variable} ${lato.variable}`}>
-      <body className="bg-[#F5F0E8] text-[#5C3D2E] font-[family-name:var(--font-lato)]">
+    <html lang="vi" className={`${playfair.variable} ${inter.variable}`}>
+      <body className="bg-[#F5F0E8] text-[#5C3D2E] font-[family-name:var(--font-inter)]">
         <Navbar />
         <main>{children}</main>
         <footer className="bg-[#5C3D2E] text-[#F5F0E8] py-10 mt-16">

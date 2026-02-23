@@ -9,6 +9,8 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        primary: "#5C3D2E",
+        secondary: "#C4A882",
         cream: "#F5F0E8",
         brown: {
           dark: "#5C3D2E",
@@ -16,7 +18,8 @@ const config: Config = {
         },
       },
       fontFamily: {
-        playfair: ["Playfair Display", "serif"],
+        playfair: ["var(--font-playfair)", "serif"],
+        inter: ["var(--font-inter)", "sans-serif"],
         lato: ["Lato", "sans-serif"],
       },
     },
